@@ -21,7 +21,7 @@ public class AiOthelloService {
 	@Autowired
 	private RestTemplate restTemplate;
 	
-	public static final String URL = "xxxx";
+	private static final String URL = "xxxx";
 	
 	@Bean
 	public RestTemplate restTemplate() {

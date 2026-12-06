@@ -1,7 +1,8 @@
-package com.beautifulsetouchi.AiOthelloGameClientServer.models;
+package com.beautifulsetouchi.AiOthelloGameClientServer.services;
 
-import org.springframework.context.annotation.Scope;
-import org.springframework.stereotype.Service;
+import com.beautifulsetouchi.AiOthelloGameClientServer.models.BoardIndex;
+import lombok.Getter;
+import lombok.Setter;
 
 
 /**
@@ -9,46 +10,27 @@ import org.springframework.stereotype.Service;
  * @author shunyu
  *
  */
-@Service
-@Scope(value="session")
-public class Othello {
+public class OthelloService {
 	
     private static final int BLACK = 1;
     private static final int WHITE = 2;
-    private static final int DRAW = 3;
 
+    @Getter
     private int[][] boardArray;
 
+    @Getter
+    @Setter
     private int player;
-    private int winner_;
 
+    @Getter
     private int blackStoneNum;
+    @Getter
     private int whiteStoneNum;
 
-    private boolean gameOverFlag;
+    @Getter
+    private boolean isGameOver;
 
-    public Player winner;
-    public String restartFlag;
-
-    private static Othello sOthelloInstance;
-
-    public static Othello getInstance(){
-        if(sOthelloInstance == null){
-            synchronized (Othello.class){
-                if (sOthelloInstance == null){
-                    sOthelloInstance = new Othello();
-                }
-            }
-        }
-        // intialization
-        sOthelloInstance.winner = null;
-        sOthelloInstance.restartFlag = null;
-
-        return sOthelloInstance;
-    }
-
-
-    private Othello() {
+    public OthelloService() {
         initializeOthello();
     }
 
@@ -59,13 +41,12 @@ public class Othello {
         initializeBoard();
 
         this.player = BLACK;
-        this.winner_ = DRAW;
         this.blackStoneNum = 2;
         this.whiteStoneNum = 2;
-        this.gameOverFlag = false;
+        this.isGameOver = false;
     }
 
-    public void initializeBoard(){
+    private void initializeBoard(){
 
         for(int i = 0; i < 10; i++){
             for(int j = 0; j < 10; j++){
@@ -85,33 +66,12 @@ public class Othello {
         this.boardArray[5][5] = 1;
     }
 
-    public int getBlackStoneNum(){
-        return this.blackStoneNum;
-    }
-
-    public int getWhiteStoneNum(){
-        return this.whiteStoneNum;
-    }
-
-    public int getPlayer(){
-        return this.player;
-    }
-
-    public void setPlayer(int player){
-        this.player = player;
-        return;
-    }
-
-    public int[][] getBoardArray(){
-        return this.boardArray;
-    }
-
-    public int getOpponentPlayer(){
+    private int getOpponentPlayer(){
         int opponentPlayer = 3 - this.player;
         return opponentPlayer;
     }
 
-    public int countTurnOverStones(int p, int q, int d, int e){
+    private int countTurnOverStones(int p, int q, int d, int e){
         int i;
         int opponentPlayer = getOpponentPlayer();
 
@@ -125,7 +85,7 @@ public class Othello {
     }
 
     
-    public boolean isLegalMove(int p, int q) {
+    private boolean isLegalMove(int p, int q) {
         if (p < 1 || p > 8 || q < 1 || q > 8){
             return false;
         }
@@ -147,7 +107,7 @@ public class Othello {
         return false;    	
     }
     
-    public boolean isLegalMove(BoardIndex boardIndex) {
+    private boolean isLegalMove(BoardIndex boardIndex) {
     	
         int p = boardIndex.getVerticalIndex();
         int q = boardIndex.getHorizontalIndex();
@@ -155,7 +115,7 @@ public class Othello {
         return isLegalMove(p, q); 
     }
 
-    public boolean existLegelMove(){
+    private boolean existLegelMove(){
 
         for (int i = 1; i <= 8; i++){
             for (int j = 1; j <= 8; j++){
@@ -167,7 +127,7 @@ public class Othello {
         return false;
     }
 
-    public void turnOverStones(BoardIndex boardIndex){
+    private void turnOverStones(BoardIndex boardIndex){
 
         int p = boardIndex.getVerticalIndex();
         int q = boardIndex.getHorizontalIndex();
@@ -191,7 +151,7 @@ public class Othello {
 
     }
 
-    public void countStone(){
+    private void countStone(){
         this.blackStoneNum = 0;
         this.whiteStoneNum = 0;
         for (int i = 1; i <= 8; i++){
@@ -209,30 +169,8 @@ public class Othello {
         }
     }
 
-    public void updateGame(BoardIndex boardIndex){
-    	
-    	if (isLegalMove(boardIndex)) {
-	        turnOverStones(boardIndex);
-	        countStone();
-	        setPlayer(getOpponentPlayer());
-    	}
-
-        if(existLegelMove()) {
-
-        } else {
-            setPlayer(getOpponentPlayer());
-            if (existLegelMove()){
-
-            } else {
-                gameOver();
-            }
-        }
-        return;
-    }
-
     public boolean isGameUpdated(BoardIndex boardIndex){
-    	
-    	
+
     	boolean gameUpdated = false;
     	
     	if (isLegalMove(boardIndex)) {
@@ -242,55 +180,19 @@ public class Othello {
 	        gameUpdated = true;
     	}
 
-        if(existLegelMove()) {
-        } else {
+        if (!existLegelMove()) {
             setPlayer(getOpponentPlayer());
-            if (existLegelMove()){
-            } else {
+            if (!existLegelMove()) {
                 gameOver();
             }
         }
 
         return gameUpdated;
     }
-    
-    public BoardIndex getMove(){
-        while(true){
-            int q = 3;
-            int p = 1;
-            if(isLegalMove(p, q)){
-                BoardIndex boardIndex = new BoardIndex(p, q);
-                return boardIndex;
-            }
-        }
-    }
 
-    public void gameOver(){
-
+    private void gameOver(){
         countStone();
-
-        if ((this.blackStoneNum - this.whiteStoneNum) > 0) {
-            this.winner_ = BLACK;
-            Player blackPlayer = new Player("Black", "1");
-            winner = blackPlayer;
-        }
-        else if ((this.blackStoneNum - this.whiteStoneNum) < 0) {
-            this.winner_ = WHITE;
-            Player whitePlayer = new Player("White", "2");
-            winner = whitePlayer;
-        }
-        else {
-            this.winner_ = DRAW;
-            Player drawPlayer = new Player("Draw", "3");
-            winner = drawPlayer;
-        }
-
-        this.gameOverFlag = true;
-
-    }
-
-    public boolean isGameOverFlag() {
-        return gameOverFlag;
+        this.isGameOver = true;
     }
 
     public int[][] getHintArray(){
@@ -322,15 +224,6 @@ public class Othello {
         }
 
         return hintArray;
-    }
-
-    public void restartGame(){
-
-        initializeOthello();
-
-        restartFlag = "Restart";
-
-        return;
     }
 
 }

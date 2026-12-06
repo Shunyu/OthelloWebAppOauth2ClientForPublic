@@ -52,6 +52,45 @@
 	border: 0.1vmin solid #000;
 }
 
+.stone-setting {
+	opacity: 1.0;
+}
+
+.hint-setting {
+	opacity: 0.3;
+}
+
+.is-empty {
+	background-color: #5bc0de;
+}
+
+.is-black {
+	background-color: #292b2c;
+}
+
+.is-white {
+	background-color: #f7f7f7;
+}
+
+.game[data-mode="mican"] .stone-setting.is-empty {
+	background-image: none;
+	background-color: #5bc0de;
+}
+
+.game[data-mode="mican"] :is(.is-black, .is-white) {
+	background-size: cover;
+	padding: 0;
+}
+
+.game[data-mode="mican"] .is-black {
+    background-image: url('../../../images/mican_b.gif');
+}
+
+.game[data-mode="mican"] .is-white {
+	background-image: url('../../../images/mican_w.gif');
+}
+
+
 .bg-slider {
   width: 100vw;
   height: 100vh;

@@ -100,46 +100,14 @@
 			  </div>
 			</th:block>														
 		</th:block>
-		
-	  <div class="pt-3 pb-2">
-		  <div class="container">
-		    <div class="row justify-content-around">
-			  <div class="col-3 col-md-2"><div id="blackStoneLabel"><span th:text="#{black_first_letter}"></span><div id="blackStoneNum"></div></div></div>
-		 	  <div class="col-3 col-md-2"><div id="whiteStoneLabel"><span th:text="#{white_first_letter}"></span><div id="whiteStoneNum"></div></div></div>
-		 	</div>
-		  </div>
-	  </div>
 	  
-	  <div class="othellogrid"></div>
-
-	  <div class="py-2">	  
-		  <div class="container">
-		    <div class="row">
-		      <div class="col-md-6 my-1">
-		        <!-- <button class="btn btn-secondary btn-lg btn-block shadow-lg" onclick="getHint();">ヒント</button> -->
-		        <button id="hintButton" class="btn btn-secondary btn-lg btn-block shadow-lg" th:text="#{hint}"></button>
-		      </div>
-		      <div class="col-md-6 my-1">
-		      	<!-- <button class="btn btn-secondary btn-lg btn-block shadow-lg" onclick="restartGame();">始めから</button> -->
-		        <button id="restartGameButton" class="btn btn-secondary btn-lg btn-block shadow-lg" th:text="#{restart}"></button>
-		      </div>
-		    </div>
-		  </div>
-	  </div>
+		<div class="game" th:data-mode="${othelloMode}" th:data-type="${type}" th:data-black-first-letter="#{black_first_letter}" th:data-white-first-letter="#{white_first_letter}" th:data-hint-button-text="#{hint}" th:data-restart-button-text="#{restart}"></div>
 	</main>
   
-    <script type="text/javascript" th:inline="javascript">
-      /*<![CDATA[*/
-         var othelloMode = /*[[${othelloMode}]]*/ 'normal';
-      	 var type = /*[[${type}]]*/ 'anonymous';
-      	 var strings = new Array();
-      	 strings['settings.gameover.message'] = /*[[#{settings.gameover.message}]]*/ 'Game is over. Game will be restarted.';
-       /*]]>*/
-    </script>
 	<script type="text/javascript" th:src="@{/webjars/jquery/jquery.min.js}"></script>  
 	<script type="text/javascript" th:src="@{/webjars/popper.js/umd/popper.min.js}"></script>
 	<script type="text/javascript" th:src="@{/webjars/bootstrap/js/bootstrap.min.js}"></script>
-	<script type="text/javascript" th:src="@{/js/board.js}"></script>
+	<script type="module" th:src="@{/js/board.js}"></script>
   
 </body>
 </html>

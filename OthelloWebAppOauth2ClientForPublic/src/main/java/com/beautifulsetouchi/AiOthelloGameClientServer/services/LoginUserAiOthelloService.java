@@ -20,7 +20,7 @@ public class LoginUserAiOthelloService {
 	@Autowired
 	private RestTemplate restTemplate;
 	
-	public static final String URL = "xxxx";
+	private static final String URL = "xxxx";
 	
 	public LoginUserAiOthelloResponseResource getAiOthelloResponse(AiOthelloRequestResource aiOthelloRequestResource) {	
 

@@ -1,12 +1,9 @@
 package com.beautifulsetouchi.AiOthelloGameClientServer.controllers;
 
-import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -14,21 +11,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.reactive.function.client.WebClient;
-
-import com.beautifulsetouchi.AiOthelloGameClientServer.models.AiOthelloRequestResource;
-import com.beautifulsetouchi.AiOthelloGameClientServer.models.AiOthelloResponseResource;
-import com.beautifulsetouchi.AiOthelloGameClientServer.models.GameResultRequestResource;
-import com.beautifulsetouchi.AiOthelloGameClientServer.models.GameSituation;
-import com.beautifulsetouchi.AiOthelloGameClientServer.models.LoginUserAiOthelloResponseResource;
-import com.beautifulsetouchi.AiOthelloGameClientServer.services.AiOthelloService;
-
-import reactor.core.publisher.Mono;
 
 /**
  * ログイン後盤面画面（AIモード）では対戦成績も表示されるようになっている。
@@ -44,21 +28,15 @@ public class SecurityController {
 
 	@Autowired
 	private final WebClient webClient;
-	@Autowired
-	private final AiOthelloService aiOthelloService;
-	
-	private final static String playresultUpdateUrl = "xxxx";
-	private final static String playresultGetUrl = "xxxx"; 
-	private final static String bestmoveGetUrl = "xxxx";
+
+	private final static String PLAYER_RESULT_GET_URL = "xxxx";
 
 	public SecurityController(
-			WebClient webClient,
-			AiOthelloService aiOthelloService
-			) {
+		WebClient webClient
+	) {
 		this.webClient = webClient;
-		this.aiOthelloService = aiOthelloService;
 	}
-	
+
 	/**
 	 * ウェブページ"about"の返却を行う。
 	 * @param type
@@ -96,64 +74,6 @@ public class SecurityController {
 	}
 
 	/**
-	 * JavaScriptから対戦成績のアップデートを行うリクエストを行う際に使われる。
-	 * リソースサーバーへのリクエストの仲介を実施している。
-	 * 
-	 * SecurityRestControllerクラスに移行すべき。
-	 * @param gameResultRequestResource
-	 */
-	@PostMapping("/ai-othello/v2/playresult/update")
-	@ResponseStatus(value = HttpStatus.OK)
-	public void postGameResult(
-			@RequestBody GameResultRequestResource gameResultRequestResource
-			) {
-
-		// BODYには、ゲーム結果の妥当性の判定に必要なデータ（盤面推移）も含める。
-		// ログインされていない場合には、何もしない。
-		// ログインしている場合には、実際の妥当性判定を行うリソースサーバーに、リクエストを仲介する。
-		
-		System.out.println("/user/v2/playresult/update");
-		String gameresult = gameResultRequestResource.getGameresult();
-		System.out.println("gameresult: "+gameresult);
-		List<GameSituation> gameSituationList = gameResultRequestResource.getGameSituationList();
-		System.out.println("gameSituationList: "+gameSituationList);
-		
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		boolean registeredUserFlag = false;
-		if (authentication instanceof AnonymousAuthenticationToken) {
-			registeredUserFlag = false;
-		} else {
-			registeredUserFlag = true;
-		}
-		System.out.println("registeredUserFlag on result:"+registeredUserFlag);
-		
-		System.out.println("othelloMode: ai");
-		if (registeredUserFlag) {
-
-			String userName = authentication.getName();
-			System.out.println("userId: "+userName);
-			
-			System.out.println("before post othello result");
-
-			Map<String, Object> playResult = webClient.post()
-					.uri(playresultUpdateUrl)
-					.contentType(MediaType.APPLICATION_JSON)
-					.body(Mono.just(gameResultRequestResource),GameResultRequestResource.class)
-					.retrieve()
-					.bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
-					.block();
-			
-			System.out.println("after post othello result");
-			System.out.println("playResult: "+playResult);
-		
-		} else {
-			System.out.println("unregistered: anonymous user");
-		}
-		
-		return; 
-	}
-	
-	/**
 	 * ウェブページ"result"の返却を行う。
 	 * @param othelloMode
 	 * @param type
@@ -164,13 +84,13 @@ public class SecurityController {
 	 */
 	@GetMapping("/othello/result/{othelloMode}")
 	public String getOthelloResult(
-			@PathVariable("othelloMode") String othelloMode, 
-			@RequestParam(name = "type") String type, 
-			@RequestParam(name = "blackNum") String blackNum, 
-			@RequestParam(name = "whiteNum") String whiteNum,
-			Model model
-			) {
-		
+		@PathVariable("othelloMode") String othelloMode,
+		@RequestParam(name = "type") String type,
+		@RequestParam(name = "blackNum") String blackNum,
+		@RequestParam(name = "whiteNum") String whiteNum,
+		Model model
+	) {
+				
 		model.addAttribute("othelloMode", othelloMode);
 		model.addAttribute("type", type);
 		model.addAttribute("blackNum", blackNum);
@@ -182,7 +102,7 @@ public class SecurityController {
 		System.out.println("blackNum:"+blackNum);
 		System.out.println("whiteNum:"+whiteNum);
 		
-		String winner = "draw";
+		String winner;
 		Integer blackNumInteger = Integer.parseInt(blackNum);
 		Integer whiteNumInteger = Integer.parseInt(whiteNum);
 		if (blackNumInteger > whiteNumInteger) {
@@ -195,7 +115,7 @@ public class SecurityController {
 		model.addAttribute("winner", winner);
 		
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		boolean registeredUserFlag = false;
+		boolean registeredUserFlag;
 		if (authentication instanceof AnonymousAuthenticationToken) {
 			registeredUserFlag = false;
 		} else {
@@ -230,9 +150,13 @@ public class SecurityController {
 	 * @param type
 	 * @param model
 	 * @return
-	 */
+	 */	
 	@GetMapping("/othello/board/graphic/{othelloMode}")
-	public String getOthelloBoardGraphic(@PathVariable("othelloMode") String othelloMode, @RequestParam(name = "type") String type, Model model) {
+	public String getOthelloBoardGraphic(
+			@PathVariable("othelloMode") String othelloMode,
+			@RequestParam(name = "type") String type,
+			Model model
+	) {
 		
 		model.addAttribute("othelloMode", othelloMode);
 		model.addAttribute("type", type);
@@ -241,7 +165,7 @@ public class SecurityController {
 		System.out.println("type:"+type);
 
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		boolean registeredUserFlag = false;
+		boolean registeredUserFlag;
 		if (authentication instanceof AnonymousAuthenticationToken){
 			registeredUserFlag = false;
 		} else {
@@ -266,7 +190,7 @@ public class SecurityController {
 					System.out.println("userId:"+userName);
 					
 					Map<String, Object> playResult = webClient.get()
-							.uri(playresultGetUrl)
+							.uri(PLAYER_RESULT_GET_URL)
 							.retrieve()
 							.bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
 							.block();
@@ -295,62 +219,5 @@ public class SecurityController {
 			return "invalid";
 		}
 		
-	}	
-
-	/**
-	 * ログインせずに、AIオセロ機能を利用する場合の、AIオセロサーバーへのアクセスの仲介を行う。
-	 * このメソッドでは、AIオセロサーバーにリクエストを送っている。
-	 * 
-	 * OthelloRestControllerクラスに移行すべき。
-	 * @param aiOthelloRequestResource
-	 * @return
-	 */
-	@PostMapping("/ai-othello/v1/best-move")
-	@ResponseBody
-	public AiOthelloResponseResource getBestMove(@RequestBody AiOthelloRequestResource aiOthelloRequestResource) {
-
-		AiOthelloResponseResource aiOthelloResponseResource = aiOthelloService.getAiOthelloResponse(aiOthelloRequestResource); 
-		
-		return aiOthelloResponseResource; 
-	}
-	
-	/**
-	 * ログインして、AIオセロ機能を利用する場合の、AIオセロサーバーへのアクセスの仲介を行う。
-	 * この場合、AIオセロサーバーの前段にはリソースサーバーを配置した状態で利用するので、
-	 * このメソッドでは、リソースサーバーにリクエストを送っている。
-	 * 
-	 * @param aiOthelloRequestResource
-	 * @return
-	 */
-	@PostMapping("/ai-othello/v2/best-move")
-	@ResponseBody
-	public LoginUserAiOthelloResponseResource getBestMoveIdAndBestMove(@RequestBody AiOthelloRequestResource aiOthelloRequestResource) {
-
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		boolean registeredUserFlag = false;
-		if (authentication instanceof AnonymousAuthenticationToken){
-			registeredUserFlag = false;
-		} else {
-			registeredUserFlag = true;
-		}
-
-		System.out.println("registeredUserFlag on getBestMove:"+registeredUserFlag);
-		
-		LoginUserAiOthelloResponseResource loginUserAiOthelloResponseResource = new LoginUserAiOthelloResponseResource();
-		if(registeredUserFlag) {
-			loginUserAiOthelloResponseResource = webClient.post()
-					.uri(bestmoveGetUrl)
-					.contentType(MediaType.APPLICATION_JSON)
-					.body(Mono.just(aiOthelloRequestResource),AiOthelloRequestResource.class)
-					.retrieve()
-					.bodyToMono(new ParameterizedTypeReference<LoginUserAiOthelloResponseResource>() {})
-					.block();
-		} else {
-			AiOthelloResponseResource aiOthelloResponseResource = aiOthelloService.getAiOthelloResponse(aiOthelloRequestResource);
-			loginUserAiOthelloResponseResource.setBestmoveFromAiOthelloResponseResource(aiOthelloResponseResource);
-			loginUserAiOthelloResponseResource.setBestmoveid("");
-		}
-
-		return loginUserAiOthelloResponseResource; 
 	}
 }

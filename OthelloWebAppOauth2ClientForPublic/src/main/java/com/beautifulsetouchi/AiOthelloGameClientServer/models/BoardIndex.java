@@ -1,33 +1,16 @@
 package com.beautifulsetouchi.AiOthelloGameClientServer.models;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
 /**
  * 盤面の位置（マス）の情報を格納するクラス
  * @author shunyu
  *
  */
+@RequiredArgsConstructor
+@Getter
 public class BoardIndex {
-    private int verticalIndex;
-    private int horizontalIndex;
-
-    public BoardIndex(int verticalIndex, int horizontalIndex) {
-        this.verticalIndex = verticalIndex;
-        this.horizontalIndex = horizontalIndex;
-    }
-
-    public void setVerticalIndex(int verticalIndex) {
-        this.verticalIndex = verticalIndex;
-    }
-
-    public void setHorizontalIndex(int horizontalIndex) {
-        this.horizontalIndex = horizontalIndex;
-    }
-
-
-    public int getVerticalIndex() {
-        return verticalIndex;
-    }
-
-    public int getHorizontalIndex() {
-        return horizontalIndex;
-    }
+    private final int verticalIndex;
+    private final int horizontalIndex;
 }
